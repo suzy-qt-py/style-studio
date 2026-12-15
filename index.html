@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Style Studio — your closet, your colours, your outfits</title>
+<meta name="description" content="Your closet, your colours, your outfits. Everything stays private on your device.">
+<meta name="theme-color" content="#faf7f2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Style Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">✦ Style Studio</div>
+  <div class="topright">
+    <div id="profileBadge" class="hint"></div>
+    <button id="installBtn" class="btn primary small hidden">⬇ Install</button>
+  </div>
+</header>
+
+<main>
+  <!-- CLOSET -->
+  <section id="view-closet" class="view active">
+    <div class="view-head">
+      <h1>My Closet</h1>
+      <button id="cleanseBtn" class="btn ghost">🧹 Cleanse</button>
+    </div>
+    <div id="closetFilters" class="chiprow"></div>
+    <div id="closetGrid" class="grid"></div>
+    <div id="closetEmpty" class="empty hidden">
+      <p>👚 Your closet is empty — for now.</p>
+      <p class="hint">Go to the <b>Add</b> tab, snap your clothes, and watch your digital closet fill up.</p>
+    </div>
+  </section>
+
+  <!-- OUTFITS -->
+  <section id="view-outfits" class="view">
+    <div class="view-head">
+      <h1>Outfits</h1>
+      <div class="row">
+        <button id="suggestBtn" class="btn ghost">🎲 Suggest</button>
+        <button id="newOutfitBtn" class="btn primary">+ New</button>
+      </div>
+    </div>
+    <div id="outfitsGrid" class="grid"></div>
+    <div id="outfitsEmpty" class="empty hidden">
+      <p>✨ No outfits yet.</p>
+      <p class="hint">Create one from your closet items, or let me <b>suggest</b> one that works with your colours.</p>
+    </div>
+  </section>
+
+  <!-- ADD -->
+  <section id="view-add" class="view">
+    <h1>Add clothes</h1>
+    <div id="addChoices">
+      <div class="bigopt">📷 One photo per item
+        <small>Snap one piece at a time, or pick several photos — each becomes an item</small>
+        <div class="srcrow">
+          <button class="btn primary" id="btnSingleCam">📸 Take photo</button>
+          <button class="btn ghost" id="btnSingle">🖼 From gallery</button>
+        </div>
+      </div>
+      <div class="bigopt">🪄 Many items in one photo
+        <small>Lay clothes on a plain background (bed, floor), snap one photo — I'll cut them apart for you</small>
+        <div class="srcrow">
+          <button class="btn primary" id="btnBatchCam">📸 Take photo</button>
+          <button class="btn ghost" id="btnBatch">🖼 From gallery</button>
+        </div>
+      </div>
+      <label class="switch"><input type="checkbox" id="optRemoveBg" checked> Remove photo background (nicer cut-outs)</label>
+      <label class="switch">Detection sensitivity
+        <input type="range" id="segSense" min="18" max="90" value="42"></label>
+    </div>
+    <input type="file" id="fileSingle" accept="image/*" multiple hidden>
+    <input type="file" id="fileBatch" accept="image/*" hidden>
+    <input type="file" id="fileSingleCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fileBatchCam" accept="image/*" capture="environment" hidden>
+
+    <div id="segSection" class="hidden">
+      <p class="hint" id="segHint"></p>
+      <canvas id="segCanvas"></canvas>
+      <div class="toolbar">
+        <button id="segRedetect" class="btn ghost">🔄 Re-detect</button>
+        <button id="segAddBox" class="btn ghost">+ Box</button>
+        <button id="segDelBox" class="btn ghost">🗑 Box</button>
+        <button id="segCancel" class="btn ghost">Cancel</button>
+        <button id="segCut" class="btn primary">✂️ Cut out items</button>
+      </div>
+    </div>
+
+    <div id="reviewSection" class="hidden">
+      <h2>New items — name them &amp; pick a category</h2>
+      <div id="pendingList"></div>
+      <button id="saveAllBtn" class="btn primary wide">Save all to closet</button>
+    </div>
+  </section>
+
+  <!-- YOU -->
+  <section id="view-you" class="view">
+    <h1>You</h1>
+    <div class="card pad" id="youSummary"></div>
+
+    <div class="card pad">
+      <h2>Your style words</h2>
+      <p class="hint">Tap the words that feel like you — they shape what I suggest.</p>
+      <div id="styleChips" class="chiprow wrap"></div>
+    </div>
+
+    <div class="card pad">
+      <h2>Body shape</h2>
+      <div class="measurerow">
+        <input type="number" id="bustIn" placeholder="Bust" min="1">
+        <input type="number" id="waistIn" placeholder="Waist" min="1">
+        <input type="number" id="hipsIn" placeholder="Hips" min="1">
+        <button id="shapeCompute" class="btn ghost">Find my shape</button>
+      </div>
+      <div id="shapePick" class="chiprow wrap"></div>
+      <div id="shapeTips" class="tips"></div>
+    </div>
+
+    <div class="card pad">
+      <h2>Colour analysis</h2>
+      <p class="hint">Upload a clear photo of yourself in daylight (no filters). Then tap your skin, hair and eyes in the photo — I'll work out which colours make you glow.</p>
+      <div class="srcrow">
+        <label class="btn primary filelabel">🤳 Take a selfie
+          <input type="file" id="fileSelfieCam" accept="image/*" capture="user" hidden></label>
+        <label class="btn ghost filelabel">🖼 Choose a photo
+          <input type="file" id="fileSelfie" accept="image/*" hidden></label>
+      </div>
+      <div id="selfieWrap" class="hidden">
+        <canvas id="selfieCanvas"></canvas>
+        <div class="chiprow">
+          <button class="chip samplebtn" data-s="skin">1️⃣ skin</button>
+          <button class="chip samplebtn" data-s="hair">2️⃣ hair</button>
+          <button class="chip samplebtn" data-s="eyes">3️⃣ eyes</button>
+        </div>
+        <div id="swatchRow" class="chiprow"></div>
+        <button id="analyzeBtn" class="btn primary" disabled>🎨 Analyse me</button>
+      </div>
+      <div id="seasonResult"></div>
+    </div>
+
+    <div class="card pad">
+      <h2>Shopping guide</h2>
+      <div id="shopGuide"></div>
+    </div>
+
+    <div class="card pad">
+      <h2>Backup &amp; move</h2>
+      <p class="hint">Save your whole closet, outfits and profile to one file. Open that file in Style Studio on another device (or after a reset) to bring everything back.</p>
+      <div class="srcrow">
+        <button id="exportBtn" class="btn primary">💾 Save backup</button>
+        <label class="btn ghost filelabel">📂 Restore backup
+          <input type="file" id="importFile" accept=".json,application/json" hidden></label>
+      </div>
+      <p id="backupInfo" class="hint"></p>
+    </div>
+
+    <p class="hint center">Everything you add stays on this device only — nothing is uploaded anywhere. 🔒</p>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-tab="closet" class="active">👚<span>Closet</span></button>
+  <button data-tab="outfits">✨<span>Outfits</span></button>
+  <button data-tab="add">📷<span>Add</span></button>
+  <button data-tab="you">🌸<span>You</span></button>
+</nav>
+
+<!-- Item detail -->
+<div id="itemModal" class="overlay hidden">
+  <div class="sheet">
+    <button class="closex" data-close>✕</button>
+    <div class="mimgwrap"><img id="miImg" alt=""></div>
+    <input type="text" id="miName" placeholder="Name">
+    <select id="miCat"></select>
+    <div class="row">
+      <span id="miColorDot" class="dot big"></span>
+      <span id="miColorName" class="hint"></span>
+      <span id="miVerdict" class="hint"></span>
+    </div>
+    <div class="row">
+      <span class="hint">How do you feel about it?</span>
+      <button class="chip ratebtn" data-r="love">😍 Love</button>
+      <button class="chip ratebtn" data-r="ok">🙂 OK</button>
+      <button class="chip ratebtn" data-r="meh">😐 Meh</button>
+    </div>
+    <button id="miWear" class="btn ghost">👗 Wore it today (<span id="miWearN">0</span> wears)</button>
+    <textarea id="miNotes" placeholder="Notes (fits with…, needs a belt…)"></textarea>
+    <div class="row spread">
+      <button id="miLetgo" class="btn ghost">💤 Let it go</button>
+      <button id="miSave" class="btn primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Outfit editor -->
+<div id="outfitEditor" class="overlay hidden">
+  <div class="sheet tall">
+    <div class="row spread">
+      <input type="text" id="oeName" placeholder="Outfit name (e.g. Friday coffee date)">
+      <button class="closex" data-close>✕</button>
+    </div>
+    <div id="oeStage"></div>
+    <div class="toolbar">
+      <button id="oeBigger" class="btn ghost">➕ Bigger</button>
+      <button id="oeSmaller" class="btn ghost">➖ Smaller</button>
+      <button id="oeRemoveItem" class="btn ghost">🗑 Remove</button>
+      <button id="oeDelete" class="btn ghost danger hidden">Delete outfit</button>
+      <button id="oeSave" class="btn primary">Save outfit</button>
+    </div>
+    <p class="hint">Tap an item below to add it to the board:</p>
+    <div id="oeDrawer" class="drawer"></div>
+  </div>
+</div>
+
+<!-- Cleanse -->
+<div id="cleanseModal" class="overlay hidden">
+  <div class="sheet tall">
+    <button class="closex" data-close>✕</button>
+    <h2>🧹 Wardrobe cleanse</h2>
+    <div id="cleanseBody"></div>
+  </div>
+</div>
+
+<!-- Suggestion -->
+<div id="suggestModal" class="overlay hidden">
+  <div class="sheet">
+    <button class="closex" data-close>✕</button>
+    <h2>🎲 Today I'd wear…</h2>
+    <div id="suggestBody"></div>
+    <div class="row spread">
+      <button id="suggestShuffle" class="btn ghost">🔀 Shuffle</button>
+      <button id="suggestSave" class="btn primary">Save as outfit</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/db.js"></script>
+<script src="js/color.js"></script>
+<script src="js/segment.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // Offline support + "install as app" (only works when served over https / localhost).
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  }
+</script>
+</body>
+</html>
