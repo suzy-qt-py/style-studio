@@ -10,7 +10,7 @@ Your closet, your colours, your outfits — all in one place, and everything sta
 
 Style Studio is now an installable app (a "PWA"): it gets its own icon on your home screen, opens full-screen with no browser bars, and works offline.
 
-To install it, the app has to live at a web address that starts with `https://` (see *Hosting* below). Then, on your phone:
+Its web address is **https://suzy-qt-py.github.io/style-studio/** (see *Hosting* below). On your phone:
 
 1. Open **Chrome** and go to the Style Studio web address.
 2. Tap **⬇ Install** at the top of the app, or Chrome's **⋮ menu → Add to Home screen → Install**.
@@ -25,7 +25,7 @@ To install it, the app has to live at a web address that starts with `https://` 
 - Save a backup now and then. If the app is uninstalled or Chrome's site data is cleared, the closet goes with it.
 
 ### Hosting
-The app is a folder of plain files, so any free static host can serve it over https (GitHub Pages is what we use). After changing any app file, bump the `VERSION` line at the top of `sw.js` (for example `v1` → `v2`) so phones fetch the update. Phones pick up a new version the second time the app is opened after it goes online.
+The app is a folder of plain files, hosted free on GitHub Pages from the public repo github.com/suzy-qt-py/style-studio. To publish a change, the changed files must be uploaded to that repo (ask Claude). After changing any app file, bump the `VERSION` line at the top of `sw.js` (for example `v1` → `v2`) so phones fetch the update. Phones pick up a new version the second time the app is opened after it goes online.
 
 > `dev-server.ps1` is a helper Claude uses for testing — you can ignore it.
 
